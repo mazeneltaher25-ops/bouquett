@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bouquet</title><style>body{margin:0;background:#050305;display:flex;justify-content:center}canvas{height:100vh;max-width:100vw;object-fit:contain}</style>
+<canvas id="c" width="720" height="1280"></canvas><script>
+const x=c.getContext('2d'),P=[],R=Math.random,T=Math.PI*2;
+function add(px,py,col,d){P.push({x:px,y:py,c:col,d:d+R()*.6,sx:R()*720,sy:R()*900})}
+// wrapping paper
+for(let i=0;i<5200;i++){let t=R(),y=420+t*340,w=280*(1-t)+55,u=R()*2-1;add(360+u*w,y+Math.abs(u)*-60*(1-t),`hsl(342,40%,${48+18*Math.abs(Math.sin(u*5))}%)`,.3+(1-t))}
+for(let i=0;i<1400;i++){let t=R(),u=R()*2-1;add(360+u*(55+t*55),760+t*100,`hsl(345,55%,${62+R()*10}%)`,0)}
+for(let i=0;i<700;i++){let u=R()*2-1;add(360+u*65,755+R()*24,'#eee4e0',1.2);if(i<300)add(360+(i%2?1:-1)*(10+i/8)+R()*14,775+i/3,'#ddd0cc',1.4)}
+// flowers
+function rose(cx,cy,r,h,d){for(let i=0;i<650;i++){let q=Math.sqrt(R()),a=R()*T,l=30+35*q+(Math.sin(q*22+a)>.5?14:-4);add(cx+Math.cos(a)*q*r,cy+Math.sin(a)*q*r*.9,`hsl(${h},42%,${l}%)`,d)}}
+function lily(cx,cy,r,rot,d){for(let k=0;k<6;k++){let a=rot+k*T/6;for(let i=0;i<280;i++){let t=R(),u=R()*2-1,w=Math.sin(t*3.14)*r*.27*u;
+add(cx+Math.cos(a)*t*r-Math.sin(a)*w,cy+Math.sin(a)*t*r+Math.cos(a)*w,Math.abs(u)>.65?'#f3d6e2':`hsl(330,70%,${32+t*28+R()*8}%)`,d)}
+for(let i=0;i<14;i++)add(cx+Math.cos(a+.5)*r*.5*i/14,cy+Math.sin(a+.5)*r*.5*i/14,i>10?'#c4561f':'#cfe0a0',d+.3)}}
+[[190,360,75,345],[290,290,80,35],[430,285,78,345],[540,370,72,35],[250,420,78,340],[470,420,80,350],[360,450,70,30],[360,240,65,340]].forEach((f,i)=>rose(...f,2+i*.15));
+[[360,340,150,.3],[220,300,100,1],[505,300,105,.1],[300,455,85,.7],[455,210,80,.5]].forEach((f,i)=>lily(...f,3.2+i*.3));
+const code=`def build_bouquet(points, flowers):
+    for layer in range(3):
+        angle = np.linspace(0, TAU, 400)
+        radius = np.interp(angle, stops, radii)
+        points.add(paper(radius, layer))
+    for k, flower in enumerate(flowers):
+        petals = 6 if flower.lily else 17
+        for p in range(petals):
+            lean = radians(3 + 62 * p / petals)
+            points.add(petal(flower, p, lean))
+    return points.render()
+`.repeat(3);
+let t0;function draw(now){t0??=now;let t=(now-t0)/1000;x.fillStyle='#050305';x.fillRect(0,0,720,1280);
+for(const p of P){let k=Math.max(0,Math.min(1,(t-p.d)/1.4));if(!k)continue;k=1-(1-k)**3;x.globalAlpha=k;x.fillStyle=p.c;x.fillRect(p.sx+(p.x-p.sx)*k,p.sy+(p.y-p.sy)*k,4,4)}
+x.globalAlpha=1;let bx=360+Math.cos(t*.9)*270,by=270+Math.sin(t*1.8)*90,f=.35+.65*Math.abs(Math.sin(t*9));
+for(const s of[-1,1]){x.fillStyle='#1f7fd0';x.beginPath();x.ellipse(bx+s*24*f,by-10,26*f,20,s*-.5,0,T);x.fill();x.beginPath();x.ellipse(bx+s*17*f,by+15,17*f,13,s*.5,0,T);x.fill()}
+x.fillStyle='#111';x.fillRect(bx-3,by-20,6,42);
+x.font='18px monospace';x.fillStyle='#c9b8bd';code.slice(0,Math.floor(t*55)).split('\n').slice(-14).forEach((l,i)=>x.fillText(l,40,930+i*24));
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);c.onclick=()=>t0=null;
+</script></html>
